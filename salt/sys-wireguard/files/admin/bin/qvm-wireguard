@@ -50,18 +50,37 @@ qvm-run --no-gui -u root -- "${qube}" cp -- "${user_conf}" "${system_conf}"
 ## TOFU
 # shellcheck disable=SC2016
 endpoint="$(qvm-run --no-gui -p -u root -- "${qube}" \
-  awk -- '/Endpoint/{print $3}' "${system_conf}")"
-if printf '%s\n' "${endpoint}" | grep -qF -e "["; then
-  ip="${ip##[\[]}"
-  ip="${ip%%\]*}"
-  port="${endpoint##*:}"
-else
-  ip="${endpoint%%:*}"
-  port="${endpoint##*:}"
-fi
+  awk -- 'BEGIN{IGNORECASE=1} /^[[:space:]]*Endpoint[[:space:]]*=/ {sub(/^[^=]*=[[:space:]]*/, ""); sub(/[[:space:]#].*$/, ""); print; exit}' "${system_conf}")"
+case "${endpoint}" in
+  "["*"]:"*)
+    ip="${endpoint#\[}"
+    ip="${ip%%\]*}"
+    port="${endpoint##*\]:}"
+    if ! printf '%s\n' "${ip}" | grep -Eq '^[0-9A-Fa-f:]+$'; then
+      printf '%s\n' "Invalid IPv6 Endpoint address: ${ip}" >&2
+      exit 1
+    fi
+    ;;
+  *:*)
+    ip="${endpoint%:*}"
+    port="${endpoint##*:}"
+    if ! printf '%s\n' "${ip}" | grep -Eq '^[a-z0-9.-]+$'; then
+      printf '%s\n' "Invalid Endpoint host/IPv4 address: ${ip}" >&2
+      exit 1
+    fi
+    ;;
+  *)
+    ip=""
+    port=""
+    ;;
+esac
 
 if test -z "${ip}" || test -z "${port}";then
   printf '%s\n' "Endpoint (IP:Port) not found: ${system_conf}" >&2
+  exit 1
+fi
+if ! printf '%s\n' "${port}" | grep -Eq '^[0-9]+$' || test "${port}" -lt 1 || test "${port}" -gt 65535; then
+  printf '%s\n' "Invalid Endpoint port: ${port}" >&2
   exit 1
 fi
 

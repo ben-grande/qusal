@@ -75,6 +75,10 @@ admin.Events +domain-start    {{ audiovm }} @tag:audiovm-{{ audiovm }} allow tar
 admin.Events +domain-stopped  {{ audiovm }} @tag:audiovm-{{ audiovm }} allow target=dom0
 admin.Events +domain-shutdown {{ audiovm }} @tag:audiovm-{{ audiovm }} allow target=dom0
 admin.Events +connection-established {{ audiovm }} @tag:audiovm-{{ audiovm }} allow target=dom0
+admin.Events +property-pre-set_audiovm {{ audiovm }} @tag:audiovm-{{ audiovm }} allow target=dom0
+admin.Events +property-set_audiovm {{ audiovm }} @tag:audiovm-{{ audiovm }} allow target=dom0
+admin.Events +property-pre-reset_audiovm {{ audiovm }} @tag:audiovm-{{ audiovm }} allow target=dom0
+admin.Events +property-reset_audiovm {{ audiovm }} @tag:audiovm-{{ audiovm }} allow target=dom0
 admin.Events * @tag:audiovm   @anyvm deny
 
 admin.vm.CurrentState * {{ audiovm }} @tag:audiovm-{{ audiovm }} allow target=dom0
