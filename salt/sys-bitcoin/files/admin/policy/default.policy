@@ -13,7 +13,7 @@ qusal.BitcoinAuthGet * @anyvm              @anyvm   deny
 qubes.ConnectTCP +8332 @tag:bitcoin-client @default allow target=sys-bitcoin
 qubes.ConnectTCP +8333 @tag:bitcoin-client @default allow target=sys-bitcoin
 qubes.ConnectTCP +8433 @tag:bitcoin-client @default allow target=sys-bitcoin
-qubes.ConnectTCP *     @tag:bitcoin-clinet @anyvm   deny
+qubes.ConnectTCP *     @tag:bitcoin-client @anyvm   deny
 
 qubes.UpdatesProxy * @tag:updatevm-sys-bitcoin-gateway @default allow target=sys-bitcoin-gateway
 qubes.UpdatesProxy * @tag:updatevm-sys-bitcoin-gateway @anyvm   deny
